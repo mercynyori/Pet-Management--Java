@@ -22,12 +22,12 @@ public class MainFrame extends JPanel {
     private VaccinationsPanel vaccinationsPanel;
 
     // contructor to setup the window
-    public MainFrame(User user){
-        super("Pet management System");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(950, 700);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(8, 8));
+  //  public MainFrame(User user){
+       // super("Pet management System");
+       // setDefaultCloseOperation(EXIT_ON_CLOSE);
+       // setSize(950, 700);
+      //  setLocationRelativeTo(null);
+      //  setLayout(new BorderLayout(8, 8));
 
-    }
+    //}
 }
