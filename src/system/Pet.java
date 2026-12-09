@@ -76,4 +76,16 @@ public class Pet {
         return Foods;
     }
 
+    // to get all the services of the pet in a one list
+    public List<Services> getallServices(){
+        List<Services> all = new ArrayList<>();
+        all.addAll(Vaccinations);
+        all.addAll(Medications);
+        all.addAll(Appointments);
+        return all;
+
+
+
+    }
+
 }

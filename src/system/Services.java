@@ -1,5 +1,7 @@
 package system;
 
+import com.sun.nio.sctp.Notification;
+
 import java.time.LocalDateTime;
 
 /** this is an abstract class it cannot be instantiated
@@ -46,4 +48,7 @@ public abstract class Services {
         return "Reminder: " + getServiceType() + "on " + date + "- " + description;
     }
 
+    public void setReminder(Notification email, String email1) {
+        return;
+    }
 }

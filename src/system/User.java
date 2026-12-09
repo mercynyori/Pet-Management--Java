@@ -2,7 +2,6 @@ package system;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.ArrayList;
 
 
 public class User {
@@ -31,7 +30,7 @@ public class User {
         return gender;
     }
 
-    public int getPhone_number() {
+    public String getPhone_number() {
         return phone_number;
     }
 
