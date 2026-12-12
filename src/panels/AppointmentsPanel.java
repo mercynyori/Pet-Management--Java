@@ -1,5 +1,6 @@
 package panels;
 
+import helper.FormDialog;
 import system.Appointments;
 import system.Pet;
 
@@ -67,7 +68,7 @@ import java.util.function.Supplier;
         // methods
 
         // this allow the user to clck the button nad remove an item
-        public void removingItem() {
+        private void removingItem() {
             Pet pet = petSupplier.get();
             int row = theTable.getSelectedRow();
 
@@ -79,7 +80,7 @@ import java.util.function.Supplier;
         }
 
         // allows one to refresh the list
-        public void refresh(){
+        private void refresh(){
                 model.setRowCount(0);
                 Pet pet = petSupplier.get();
                 // check if there is nothing snd returnd nothing
@@ -97,7 +98,7 @@ import java.util.function.Supplier;
         }
 
 
-        public void addingItem(){
+        private void addingItem(){
                 Pet pet = petSupplier.get(); // petsupplier referes to the one selected
 
                // error handling (if not there
