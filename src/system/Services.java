@@ -1,7 +1,9 @@
 package system;
 
-import com.sun.nio.sctp.Notification;
 
+import Interface.INotification;
+
+import javax.management.Notification;
 import java.time.LocalDateTime;
 
 /** this is an abstract class it cannot be instantiated
@@ -42,13 +44,12 @@ public abstract class Services {
     // MUST across vaccination, medication and appointment  classes
     abstract String getMoreInfo();
     abstract String getServiceType();
-
     // reminder message to the user
-    public String  getReminder(){
-        return "Reminder: " + getServiceType() + "on " + date + "- " + description;
+
+    public String getReminderMessage() {
+        return "Reminder: " + getName() + " - " + name + " on " + date + " (" + getDescription() + ")";
     }
 
-    public void setReminder(Notification email, String email1) {
-        return;
+    public void sendReminder(INotification channel, String recipient) {channel.send(recipient, getReminderMessage());
     }
 }

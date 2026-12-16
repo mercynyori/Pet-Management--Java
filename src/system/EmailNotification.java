@@ -11,14 +11,7 @@ public class EmailNotification implements INotification {
 
     // from the interface
     @Override
-    public void sendNotification(String receiver, String message) {
-        System.out.println("Email to "  + receiver);
-
-    }
-
-    @Override
-    public void connect(String message, String receiver) {
-        System.out.println("Connected to " + receiver);
+    public void send(String recipient, String message) {
 
     }
 }

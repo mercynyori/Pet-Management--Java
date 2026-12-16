@@ -1,12 +1,15 @@
 package system;
 
+import panels.MainFrame;
+
+import javax.swing.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class Main {
     public static void main(String[] args) {
         // user
-        User Mackenzie = new User("Mackenzie", "Female", +23456778, "mackenzie@gmail.com");
+        User user = new User("Mackenzie", "Female", +23456778, "mackenzie@gmail.com");
 
         // pet 1 add its stuff
        Pet Hunter = new Pet("Hunter", "Dog", 13.8F, "German Sherpherd", 12);
@@ -14,7 +17,7 @@ public class Main {
        Hunter.getMedications().add(new Medications("Vitamins","To boost blood", LocalDateTime.now()));
        Hunter.getVacccinations().add(new Vaccinations("Rabbies","To avoid rabbies",LocalDateTime.now()));
        Hunter.getFoods().add(new Food("Dog bites",12," in 2 weeks","Peanuts"));
-       Mackenzie.addpet(Hunter);
+       user.addPet(Hunter);
 
        // pet2 and its stuff
         Pet Orange = new Pet("Orange", "Cat",10.7F, "Siamese",3);
@@ -22,7 +25,7 @@ public class Main {
         Orange.getMedications().add(new Medications("Flu treatment","To heal the flu that was there",LocalDateTime.now()));
         Orange.getVacccinations().add(new Vaccinations("Rabbies","Prevent rabbies",LocalDateTime.now()));
         Orange.getFoods().add(new Food("Cat bites", 13,"in 4 weeks","Cinnamon"));
-        Mackenzie.addpet(Orange);
+        user.addPet(Orange);
 
         //System.out.println(Mackenzie.getPets());
        // System.out.println(Hunter.getAppointments());
@@ -33,6 +36,9 @@ public class Main {
         //System.out.println(Hunter.getVacccinations());
         //System.out.println(Hunter.getFoods());
         //System.out.println(Orange.getFoods());
+
+        //  OpenS the GUI Swing windows are created on the Swing thread
+        SwingUtilities.invokeLater(() -> new MainFrame(user).setVisible(true));
 
 
 

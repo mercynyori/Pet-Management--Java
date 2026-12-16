@@ -1,5 +1,7 @@
 package panels;
 
+
+import Interface.INotification;
 import com.sun.nio.sctp.Notification;
 import system.*;
 
@@ -8,7 +10,6 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.time.LocalDate;
 
-import static jdk.internal.org.jline.utils.Colors.s;
 /*
 This holds the upcoming part / reminder in the GUI
 and holds vaccinations, appointments, medications of the pets
@@ -20,7 +21,7 @@ public class ServicesPanel extends JPanel {
     private final User user; // to know the user who is using it
     private final DefaultListModel<String> listmodel = new DefaultListModel<>(); // list of stuff for the JList
     private final EmailNotification email = new EmailNotification();
-    private final SMSNotifications sms = new SMSNotifications();
+    private final SMSNotifications sms = new  SMSNotifications();
 
     // contructor that has the user as the parameter
     public ServicesPanel(User user) {
@@ -36,41 +37,7 @@ public class ServicesPanel extends JPanel {
         add(new JScrollPane(new JList<>(listmodel)), BorderLayout.CENTER);
         add(send, BorderLayout.SOUTH);
     }
-
-    // service that are done within 7 days reminders
-    private boolean isUpcoming(Services s) {
-        LocalDate today = LocalDate.now();
-        if(s.getDate().isBefore(today.atStartOfDay()))
-            return false;
-        if (s.getDate().isAfter(today.plusDays(7).atStartOfDay())) {
-            return false;
-        }
-        return true;
-    }
-    // method that holds both the sms and email sending to user
-    private void sendChannelNotifications(int s) {
-        s.setReminder(sms, user.getPhone_number());
-        s.setReminder(email, user.getEmail());
-    }
-
-    // this method is the one resposible for sending notifications
-    private void sendNotifications() {
-        int count = 0;
-        /*
-        this is an enhanced loop we are simply saying loop through
-        the pets that belongs to this user
-        the service is looping through all  the services of the pets
-        its a loop inside a loop
-         */
-        for (Pet pet : user.getPets())
-            for (Services s : pet.getallServices()) ;
-        if (isUpcoming(s)) {
-            sendChannelNotifications(s);
-        }
-        JOptionPane.showMessageDialog(this, count == 0 ? "Nothing to send."
-                : count + " reminder(s) sent.\n(See the console output.)");
-    }
-
+    //methods
     // after refreshing we rebuilt it to thsi
     public void refresh(){
         listmodel.clear();
@@ -84,8 +51,38 @@ public class ServicesPanel extends JPanel {
         if (listmodel.isEmpty()) listmodel.addElement("There are currently no reminders for next 7 days");
     }
 
+    // service that are done within 7 days reminders
+    private boolean isUpcoming(Services s) {
+        LocalDate today = LocalDate.now();
+        if(s.getDate().isBefore(today.atStartOfDay()))
+            return false;
+        if (s.getDate().isAfter(today.plusDays(7).atStartOfDay())) {
+            return false;
+        }
+        return true;
+    }
 
+    // this method is the one resposible for sending notifications
+    private void sendNotifications() {
+        int count = 0;
+        /*
+        this is an enhanced loop we are simply saying loop through
+        the pets that belongs to this user
+        the service is looping through all  the services of the pets
+        its a loop inside a loop
+         */
+        for (Pet pet : user.getPets())
+            for (Services s : pet.getallServices())
+        if (isUpcoming(s)) {
+            s.sendReminder((INotification) sms, String.valueOf(user.getPhone_number()));
+            s.sendReminder((INotification) email, user.getEmail());
+            count++;
 
+        }
+        JOptionPane.showMessageDialog(this, count == 0 ? "Nothing to send."
+                : count + " reminder(s) sent.\n(See the console output.)");
+
+    }
 }
 
 

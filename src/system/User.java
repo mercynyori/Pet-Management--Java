@@ -7,14 +7,14 @@ import java.util.List;
 public class User {
     String name;
     String gender;
-    int phone_number;
+    int  phone_number;
     String email;
 
     // container that stores the users pets- declaring
     List<Pet> pets = new ArrayList<Pet>();
 
     // constructor
-    public User(String name, String gender, int phone_number,String email) {
+    public User(String name, String gender, int phone_number, String email) {
         this.name = name;
         this.email = email;
         this.phone_number = phone_number;
@@ -30,7 +30,7 @@ public class User {
         return gender;
     }
 
-    public String getPhone_number() {
+    public int getPhone_number() {
         return phone_number;
     }
 

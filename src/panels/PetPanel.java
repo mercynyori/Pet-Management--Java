@@ -55,10 +55,13 @@ public class PetPanel extends JPanel {
     public void refresh() {
         Pet pet = getSelectedPet();
         info.setText(pet == null ? " click Add Pet to add pet"
-                : "<html>Name: " + pet.getName() + "<br>Type: " + pet.getType()
-                + "<br>Breed: " + pet.getBreed() + " yrs<br>Weight: "
-                + pet.getWeight() + " kg</html>"
-                + "<br>Age: " + pet.getAge()  );
+                : "<html>Name: " + pet.getName()
+                + "<br>Type: " + pet.getType()
+                + "<br>Breed: " + pet.getBreed()
+                + "<br>Weight: " + pet.getWeight()
+                + " kg"
+                + "<br>Age: " + pet.getAge()
+                + "</html>");
     }
  // adding pets
     private void addPet(Runnable onChange) {
