@@ -4,7 +4,6 @@ import com.sun.nio.sctp.Notification;
 import system.*;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.time.LocalDate;
@@ -18,10 +17,10 @@ and also holds and controls notifications part of the GUI
 
 public class ServicesPanel extends JPanel {
     // declarations
-    private User user; // to know the user who is using it
-    private DefaultListModel<String> listmodel = new DefaultListModel<>(); // list of stuff for the JList
-    private final Notification email = new EmailNotification();
-    private final Notification sms = new SMSNotifications();
+    private final User user; // to know the user who is using it
+    private final DefaultListModel<String> listmodel = new DefaultListModel<>(); // list of stuff for the JList
+    private final EmailNotification email = new EmailNotification();
+    private final SMSNotifications sms = new SMSNotifications();
 
     // contructor that has the user as the parameter
     public ServicesPanel(User user) {
@@ -49,7 +48,7 @@ public class ServicesPanel extends JPanel {
         return true;
     }
     // method that holds both the sms and email sending to user
-    private void sendChannelNotifications(Services s) {
+    private void sendChannelNotifications(int s) {
         s.setReminder(sms, user.getPhone_number());
         s.setReminder(email, user.getEmail());
     }
@@ -73,7 +72,7 @@ public class ServicesPanel extends JPanel {
     }
 
     // after refreshing we rebuilt it to thsi
-    public void refreshing(){
+    public void refresh(){
         listmodel.clear();
         for (Pet pet : user.getPets()) {
             for (Services s : pet.getallServices()) {
@@ -86,7 +85,8 @@ public class ServicesPanel extends JPanel {
     }
 
 
-    }
+
+}
 
 
 

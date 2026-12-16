@@ -8,31 +8,25 @@ import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
 
-public class PetPanel extends JPanel {
+import static java.time.zone.ZoneRulesProvider.refresh;
 
+public class PetPanel extends JPanel {
     private final User user;
     private final JComboBox<Pet> petBox = new JComboBox<>();
     private final JLabel info = new JLabel();
 
-    //constructor
-    public Pet PetPanel(User user, Runnable onChange) {
+    public PetPanel(User user, Runnable onChange) {
         this.user = user;
         setLayout(new BorderLayout(4, 4));
-        setBorder(new TitledBorder("My Pet's Profile"));
+        setBorder(new TitledBorder("Pet Profile"));
 
-        // buttons
         JButton addButton = new JButton("Add Pet");
-        addButton.addActionListener(e -> addingPet(onChange));
-        //removing
+        addButton.addActionListener(e -> addPet(onChange));
         JButton removeButton = new JButton("Remove Pet");
         removeButton.addActionListener(e -> {
             Pet pet = getSelectedPet();
-            if (pet != null) {
-                user.getPets().remove(pet);
-                reloadingPets();
-            }
+            if (pet != null) { user.getPets().remove(pet); reloadPets(); }
         });
-        // layput and scrolling panel
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttons.add(addButton);
         buttons.add(removeButton);
@@ -41,40 +35,68 @@ public class PetPanel extends JPanel {
         add(info, BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
 
-        // choose a pet and everything changes
-        petBox.addActionListener(e -> onChange.run());
+        petBox.addActionListener(e -> onChange.run());   // choosing another pet refreshes everything
+    }
 
-        public Pet getSelectedPet () {
-            return (Pet) petBox.getSelectedItem();
-        }
+    /** The pet currently chosen in the dropdown (null if there are none). */
+    public Pet getSelectedPet() {
+        return (Pet) petBox.getSelectedItem();
+    }
 
-        /** Refills the dropdown from the user's pet list. */
-        public void reloadingPets () {
-            petBox.removeAllItems();
-            for (Pet p : user.getPets()) petBox.addItem(p);
-            petBox.setSelectedIndex(user.getPets().isEmpty() ? -1 : 0);
-            refreshing();
-        }
+    //refills the dropdown of the user(refreshing)
+    public void reloadPets() {
+        petBox.removeAllItems();
+        for (Pet p : user.getPets()) petBox.addItem(p);
+        petBox.setSelectedIndex(user.getPets().isEmpty() ? -1 : 0);
+        refresh();
+    }
 
-        private void addPet (Runnable onChange){
-            String[] v = FormDialog.ask(this, "Add Pet", "Name", "Species", "Breed", "Age (years)", "Weight (kg)");
-            if (v == null) return;
-            try {
-                user.addPet(new Pet(v[0], v[1], v[2], Integer.parseInt(v[3]), Double.parseDouble(v[4])));
-                reloadingPets();
-                petBox.setSelectedIndex(user.getPets().size() - 1);   // select the new pet
-            } catch (NumberFormatException e) {
-                FormDialog.showError(this, "Weight and age must be numbers.");
-            }
-        }
-        // refreshing the rows
-        public void refresh () {
-            Pet pet = getSelectedPet();
-            info.setText(pet == null ? "click Add Pet"
-                    : "<html>Name: " + pet.getName() + "<br>Breed: " + pet.getBreed()
-                    + "<br>Age: " + pet.getAge() + " yrs<br>Weight: " + pet.getWeight() + " kg</html>" + "<br>Type: " + pet.getType());
-        }
+    // updates the selected things for the pet
+    public void refresh() {
+        Pet pet = getSelectedPet();
+        info.setText(pet == null ? " click Add Pet to add pet"
+                : "<html>Name: " + pet.getName() + "<br>Type: " + pet.getType()
+                + "<br>Breed: " + pet.getBreed() + " yrs<br>Weight: "
+                + pet.getWeight() + " kg</html>"
+                + "<br>Age: " + pet.getAge()  );
+    }
+ // adding pets
+    private void addPet(Runnable onChange) {
+        String[] v = FormDialog.ask(this,
+                "Add Pet",
+                "Name",
+                "Type",
+                "Weight(kg)",
+                "Breed",
+                "Age (years)"
+                );
 
+        // error handling
+        if (v == null)
+            return;
+        try {user.addPet(new Pet(
+                    v[0],
+                    v[1],
+                    Float.parseFloat(v[2]),
+                    v[3],
+                    Integer.parseInt(v[4])));
+
+            reloadPets();
+
+            // this selected the new selected pett
+            petBox.setSelectedIndex(user.getPets().size() - 1);
+
+        } catch (NumberFormatException e) {
+            FormDialog.showError(this,
+                    "Weight and Age  must be in numbers.");
+        }
     }
 }
+
+
+
+
+
+
+
 

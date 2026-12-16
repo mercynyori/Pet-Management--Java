@@ -56,7 +56,7 @@ public class User {
     }
 
     // adding the pets to the user
-    public void addpet(Pet pet){
+    public void addPet(Pet pet){
         pets.add(pet);
     }
 }

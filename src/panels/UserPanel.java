@@ -1,5 +1,6 @@
 package panels;
 
+import system.Pet;
 import system.User;
 
 import javax.swing.*;
@@ -26,6 +27,7 @@ public class UserPanel extends JPanel {
                 + "<br>Gender: " + user.getGender()
                 + "<br>Pets: " + user.getPets().size() + "</html>");
     }
+
 }
 
 

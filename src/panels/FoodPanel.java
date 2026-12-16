@@ -45,10 +45,10 @@ public class FoodPanel extends JPanel {
         // creatting the buttons for the food panel
         JButton addingButton = new JButton("Add");
         // listen to the action
-        addingButton.addActionListener(e -> addingItem());
+        addingButton.addActionListener(e -> addItem());
         // make a remove item butoon and action that listens to the clicking
         JButton removingButton = new JButton("Removing the selected appointment");
-        removingButton.addActionListener(e -> removingItem());
+        removingButton.addActionListener(e -> removeItem());
 
             /*
               the flowlayout makes the remove and add next to each other starting left
@@ -66,65 +66,53 @@ public class FoodPanel extends JPanel {
         setLayout(new BorderLayout());
         add(new JScrollPane(theTable), BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
+    }
+   // methods
+    // refills the dropdown
+    public void refresh() {
+        model.setRowCount(0);
+        Pet pet = petSupplier.get();
+        if (pet != null)
+            for (Food f : pet.getFoods())
+                model.addRow(new Object[]{f.getType(), f.getAmount_of_food(), f.getFood_expiration(), f.getAllergies(),
+                        });
+    }
 
-        // methods
-        // allows us to add a utem on the food part
-        private void addingItem () {
-            Pet pet = petSupplier.get();
-
-            // check pet selected
-            if (pet == null) {
-                FormDialog.showError(this, "Please select a pet first.");
-                return;
-            }
-            // tell the form to open and do this
-            String[] v = FormDialog.ask(
-                    this,
-                    "Add Food",
-                    "Food name",
-                    " type",
-                    "amount_of_food",
-                    "food_expiration",
-                    "allergies");
-            if (v == null)
-                return;
-            // error handling
-            try {
-                pet.getFoods().add(new Food(
-                        v[0],
-                        v[1],
-                        Double.parseDouble(v[2]),
-                        FormDialog.parseDate(this, v[3]),
-                        v[4]));
-
-                onChange.run();
-            } catch (NumberFormatException e) {
-                FormDialog.showError(this, "The amount needs to be in numbers");
-            }
+    // add the items of the selected pets
+    private void addItem() {
+        Pet pet = petSupplier.get();
+        // show error from the helper class
+        if (pet == null) { FormDialog.showError(this, "Select a pet first.");
+            return;
         }
-
-        // removing items from the food panel
-        private void removeItem () {
-            Pet pet = petSupplier.get();
-            int row = theTable.getSelectedRow();
-            // checking error
-            if (pet == null || row < 0)
-                return;
-
-            pet.getFoods().remove(row);
+        String[] v = FormDialog.ask(this, "Add Food Stuff", "Food type", "amount of food", "food expirations", "allergies");
+        //error handling
+        if (v == null) return;
+        try {
+            pet.getFoods().add(new Food(v[0], Float.parseFloat(v[1]),(v[2]),(v[3])));
             onChange.run();
-        }
-
-        public void refresh () {
-            model.setRowCount(0);
-            Pet pet = petSupplier.get();
-            if (pet != null)
-                for (Food f : pet.getFoods())
-                    model.addRow(new Object[]{f.getAllergies(), f.getAmount_of_food(), f.getFood_expiration(), f.getType()});
-
+        } catch (NumberFormatException e) {
+            FormDialog.showError(this, "Grams, price and bag size must be numbers.");
         }
     }
+// removing items on the dropdown
+    private void removeItem() {
+        Pet pet = petSupplier.get();
+        int row = theTable.getSelectedRow();
+        if (pet == null || row < 0)
+            return;
+
+        pet.getFoods().remove(row);
+        onChange.run();
+    }
+
 }
+
+
+
+
+
+
 
 
 

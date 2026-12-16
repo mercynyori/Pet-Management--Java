@@ -13,13 +13,13 @@ import java.util.function.Supplier;
     public class AppointmentsPanel extends JPanel {
 
         // retrieves the pet supplied when we use he get()
-        private Supplier<Pet> petSupplier;
+        public Supplier<Pet> petSupplier;
         // make it executable
-        private final Runnable onChange;
+        public final Runnable onChange;
 
         // we are creating the table for GUI and initiallly we have 0 rows
-        private final DefaultTableModel model = new DefaultTableModel(new String[]{
-                "Reason", "Date", "Venue","Description"}, 0) {
+        public final DefaultTableModel model = new DefaultTableModel(new String[]{
+                "Reason", "Date", "Venue", "Description"} , 0) {
 
             /*
             i didnt want pple to change the table by double clicking
@@ -28,10 +28,13 @@ import java.util.function.Supplier;
 
             @Override
             public boolean isCellEditable(int row, int col) {
-                return false; }
+                return false;
+            }
+
         };
+
            // making the final table
-        private final JTable theTable = new JTable(model);
+        public final JTable theTable = new JTable(model);
 
 
         // contructor with the supplier as the parameter and the runnable
@@ -66,6 +69,44 @@ import java.util.function.Supplier;
             add(buttons, BorderLayout.SOUTH);
         }
         // methods
+        private void addingItem(){
+            Pet pet = petSupplier.get(); // petsupplier referes to the one selected
+
+            // error handling (if not there
+            if (pet == null) {
+                FormDialog.showError(
+                        this, "Please add or choose a pet first to continue.");
+                return;
+            }
+
+                /*
+                asking the dialog to open the ask() asks
+                the user to put in the requirements
+                returns an array v[0]- the appointments
+                 */
+            String[] v = FormDialog.ask(this,
+                    "Please add Appointment",
+                    "Reason",
+                    "Date (YYYY-MM-DD)",
+                    "Venue",
+                    "Description");
+            // if not it stops - user cancelled
+            if (v == null)
+                return;
+            // cahnging the format of the dat
+            LocalDate date = FormDialog.parseDate(this, v[1]);
+            if (date == null)
+                return;
+                /*
+                gets the appointmets  of the pet and adds it to the dialog
+                and forms a new object
+                 */
+            pet.getAppointments().add(new Appointments(
+                    v[0],
+                    v[1],
+                    LocalDate.parse(v[2]).atStartOfDay()));
+            onChange.run();
+        }
 
         // this allow the user to clck the button nad remove an item
         private void removingItem() {
@@ -80,7 +121,7 @@ import java.util.function.Supplier;
         }
 
         // allows one to refresh the list
-        private void refresh(){
+        void refresh(){
                 model.setRowCount(0);
                 Pet pet = petSupplier.get();
                 // check if there is nothing snd returnd nothing
@@ -95,45 +136,10 @@ import java.util.function.Supplier;
                             a.getDate(),
                             a.getDescription()});
             }
-        }
+        };
 
 
-        private void addingItem(){
-                Pet pet = petSupplier.get(); // petsupplier referes to the one selected
 
-               // error handling (if not there
-                if (pet == null) {
-                    FormDialog.showError(
-                            this, "Please add or choose a pet first to continue.");
-                    return;
-                }
-
-                /*
-                asking the dialog to open the ask() asks
-                the user to put in the requirements
-                returns an array v[0]- the appointments
-                 */
-                String[] v = FormDialog.ask(this,
-                        "Please add Appointment",
-                        "Reason",
-                        "Date (YYYY-MM-DD)",
-                        "Venue",
-                        "Description");
-                // if not it stops - user cancelled
-                if (v == null)
-                    return;
-                // cahnging the format of the dat
-                LocalDate date = FormDialog.parseDate(this, v[1]);
-                if (date == null)
-                    return;
-                /*
-                gets the appointmets  of the pet and adds it to the dialog
-                and forms a new object
-                 */
-                pet.getAppointments().add(new Appointments(v[0], date, v[2], v[3], v[4]));
-                onChange.run();
-            }
-        }
 
 
 

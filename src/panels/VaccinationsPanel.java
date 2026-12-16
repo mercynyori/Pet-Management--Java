@@ -1,22 +1,23 @@
 package panels;
 
+import helper.FormDialog;
 import system.Appointments;
 import system.Pet;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.time.LocalDate;
+import java.util.function.Supplier;
 
 public class VaccinationsPanel extends JPanel {//
 
-    // retrieves the pet supplied when we use the get()
-    private Supplier<Pet> petSupplier;
-    // make it executable
-    private final Runnable onChange;
+    private final Supplier<Pet> petSupplier;   // tells us which pet is selected
+    private final Runnable onChange;           // tells the window to refresh after a change
 
     // we are creating the table for GUI and initiallly we have 0 rows
-    private final DefaultTableModel model = new DefaultTableModel(new String[]{
-            "Reason", "Date", "Venue","Description"}, 0) {
+    public final DefaultTableModel model = new DefaultTableModel(new String[]{
+            "Reason", "Date", "Venue", "Description"}, 0) {
 
             /*
             i didnt want pple to change the table by double clicking
@@ -25,7 +26,8 @@ public class VaccinationsPanel extends JPanel {//
 
         @Override
         public boolean isCellEditable(int row, int col) {
-            return false; }
+            return false;
+        }
     };
     // making the final table
     private final JTable theTable = new JTable(model);
@@ -39,7 +41,7 @@ public class VaccinationsPanel extends JPanel {//
         // creatting the buttons for the vaccination panel
         JButton addingButton = new JButton("Add");
         // listen to the action
-        addingButton.addActionListener(e -> addingItem());
+        addingButton.addActionListener(e -> addItem());
         // make a remove item butoon and action that listens to the clicking
         JButton removingButton = new JButton("Removing the selected appointment");
         removingButton.addActionListener(e -> removingItem());
@@ -64,20 +66,8 @@ public class VaccinationsPanel extends JPanel {//
     }
     // methods
 
-    // this allow the user to clck the button nad remove an item
-    public void removingItem() {
-        Pet pet = petSupplier.get();
-        int row = theTable.getSelectedRow();
-
-        if (pet == null || row < 0)
-            return;
-
-        pet.getAppointments().remove(row);
-        onChange.run();
-    }
-
     // allows one to refresh the list
-    public void refresh(){
+    public void refresh() {
         model.setRowCount(0);
         Pet pet = petSupplier.get();
         // check if there is nothing snd returnd nothing
@@ -92,45 +82,58 @@ public class VaccinationsPanel extends JPanel {//
                     a.getDate(),
                     a.getDescription()});
     }
-}
 
+    public void addItem() {
+        Pet pet = petSupplier.get(); // petsupplier referes to the one selected
 
-     public void addingItem() {
-         Pet pet = petSupplier.get(); // petsupplier referes to the one selected
-
-         // error handling (if not there
-         if (pet == null) {
-             FormDialog.showError(
-                     this, "Please add or choose a pet first to continue.");
-             return;
-         }
+        // error handling (if not there
+        if (pet == null) {
+            FormDialog.showError(
+                    this, "Please add or choose a pet first to continue.");
+            return;
+        }
 
                 /*
                 asking the dialog to open the ask() asks
                 the user to put in the requirements
                 returns an array v[0]- the appointments
                  */
-         String[] v = FormDialog.ask(this,
-                 "Please add Appointment",
-                 "Reason",
-                 "Date (YYYY-MM-DD)",
-                 "Venue",
-                 "Description");
-         // if not it stops - user cancelled
-         if (v == null)
-             return;
-         // cahnging the format of the dat
-         LocalDate date = FormDialog.parseDate(this, v[1]);
-         if (date == null)
-             return;
+        String[] v = FormDialog.ask(this,
+                "Please add Appointment",
+                "Reason",
+                "Date (YYYY-MM-DD)",
+                "Venue",
+                "Description");
+        // if not it stops - user cancelled
+        if (v == null)
+            return;
+        // cahnging the format of the dat
+        LocalDate date = FormDialog.parseDate(this, v[1]);
+        if (date == null)
+            return;
                 /*
                 gets the medication  of the pet and adds it to the dialog
                 and forms a new object
                  */
-         pet.getAppointments().add(new Appointments(v[0], date, v[2], v[3], v[4]));
-         onChange.run();
-     }
 
-     }
+        pet.getAppointments().add(new Appointments(v[0], v[1], LocalDate.parse(v[2]).atStartOfDay()));
+        onChange.run();
+    }
+    // this allow the user to clck the button nad remove an item
+    public void removingItem() {
+        Pet pet = petSupplier.get();
+        int row = theTable.getSelectedRow();
+
+        if (pet == null || row < 0)
+            return;
+
+        pet.getAppointments().remove(row);
+        onChange.run();
+    }
+
+}
+
+
+
 
 

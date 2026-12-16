@@ -8,44 +8,47 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.function.Supplier;
 
 public class MedicationPanel extends JPanel {
 
-    private final Supplier<Pet> petSupplier;
+    //which is pet is selected this tell us
+    private  final Supplier<Pet> petSupplier;
+    //after a change which window to refresh
     private final Runnable onChange;
-    private final DefaultTableModel model = new DefaultTableModel(
-            new String[]{"Medication", "Name", "description", "Frequency", "date"}, 0) {
 
-        // not to be able to change this directly
-        @Override
-        public boolean isCellEditable(int row, int col) {
+    private final DefaultTableModel model = new DefaultTableModel(new String[]{
+            "Medication name ", "Description", "date", "Frequency"}, 0) {
+        // inherited method make sure no chnages r done directly
+        @Override public boolean isCellEditable(int row, int col) {
             return false;
         }
-        // the final table
-        private final JTable table = new JTable(model);
-        // constructor
-        public MedicationPanel(Supplier<Pet> petSupplier, Runnable onChange) {
-            this.petSupplier = petSupplier;
-            this.onChange = onChange;
+    };
 
-            JButton addButton = new JButton("Add");
-            addButton.addActionListener(e -> addingItem());
-            //remove item buttons
-            JButton removeButton = new JButton("Remove Selected");
-            removeButton.addActionListener(e -> removingItem());
-            //buttons
-            JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            buttons.add(addButton);
-            buttons.add(removeButton);
+    // main table creation
+    private final JTable thetable = new JTable(model);
 
-            setLayout(new BorderLayout());
-            add(new JScrollPane(table), BorderLayout.CENTER);
-            add(buttons, BorderLayout.SOUTH);
-        }
+    // constructors
+    public MedicationPanel(Supplier<Pet> petSupplier, Runnable onChange) {
+        this.petSupplier = petSupplier;
+        this.onChange = onChange;
+        // buttons
+        JButton addButton = new JButton("Add");
+        addButton.addActionListener(e -> addItem());
+        JButton removeButton = new JButton("Remove Selected");
+        removeButton.addActionListener(e -> removeItem());
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        buttons.add(addButton);
+        buttons.add(removeButton);
+        // position
+        setLayout(new BorderLayout());
+        add(new JScrollPane(thetable), BorderLayout.CENTER);
+        add(buttons, BorderLayout.SOUTH);
+    }
 
         // adding  selected rows
-        private void addingItem() {
+        private void addItem() {
             Pet pet = petSupplier.get();
 
             // check the pet
@@ -54,8 +57,7 @@ public class MedicationPanel extends JPanel {
                 return;
             }
 
-            String[] v = FormDialog.ask(
-                    this,
+            String[] v = FormDialog.ask(this,
                     "Add Medication",
                     "Medication",
                     "Name",
@@ -68,15 +70,19 @@ public class MedicationPanel extends JPanel {
             LocalDate date = FormDialog.parseDate(this, v[1]);
             if (date == null)
                 return;
-            pet.getMedications().add(new Medications(v[0], date, v[2], v[3], v[4]));
-            onChange.run();
+            pet.getMedications().add(new Medications(
+                            v[0],
+                            v[1],
+                    LocalDate.parse(v[4]).atStartOfDay())
+            );
 
-        };
+            onChange.run();
+        }
 
         // removing selected rows
-        private void removingItem() {
+        private void removeItem() {
             Pet pet = petSupplier.get();
-            int row = table.getSelectedRow();
+            int row = thetable.getSelectedRow();
 
             if (pet == null || row < 0)
                 return;
@@ -93,4 +99,4 @@ public class MedicationPanel extends JPanel {
         }
 
     };
-}
+
