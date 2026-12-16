@@ -69,14 +69,15 @@ public class FoodPanel extends JPanel {
 
         // methods
         // allows us to add a utem on the food part
-        private void addingItem() {
+        private void addingItem () {
             Pet pet = petSupplier.get();
 
             // check pet selected
             if (pet == null) {
                 FormDialog.showError(this, "Please select a pet first.");
-                return; }
-             // tell the form to open and do this
+                return;
+            }
+            // tell the form to open and do this
             String[] v = FormDialog.ask(
                     this,
                     "Add Food",
@@ -100,12 +101,32 @@ public class FoodPanel extends JPanel {
             } catch (NumberFormatException e) {
                 FormDialog.showError(this, "The amount needs to be in numbers");
             }
+        }
 
+        // removing items from the food panel
+        private void removeItem () {
+            Pet pet = petSupplier.get();
+            int row = theTable.getSelectedRow();
+            // checking error
+            if (pet == null || row < 0)
+                return;
 
+            pet.getFoods().remove(row);
+            onChange.run();
+        }
 
+        public void refresh () {
+            model.setRowCount(0);
+            Pet pet = petSupplier.get();
+            if (pet != null)
+                for (Food f : pet.getFoods())
+                    model.addRow(new Object[]{f.getAllergies(), f.getAmount_of_food(), f.getFood_expiration(), f.getType()});
 
+        }
     }
 }
+
+
 
 
 

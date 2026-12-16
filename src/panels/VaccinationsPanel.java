@@ -130,5 +130,7 @@ public class VaccinationsPanel extends JPanel {//
          pet.getAppointments().add(new Appointments(v[0], date, v[2], v[3], v[4]));
          onChange.run();
      }
-    }
+
+     }
+
 
