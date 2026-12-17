@@ -46,12 +46,13 @@ users own profile. The user can have multiple pets.
 | `FoodPanel` | Food box |
 | `FormDialog` | Pop-up forms error messages |
 
-## Concepts Used
+## The concepts that I used
 - Inheritance and abstract classes - services and vaccination, medications, appointments
 - Interface and implementation - Notification, SMS, Email
 - Polymorphism -  Pet.getAllServices() returns every kind of Services in a list
 - Encapsulation  - private fields, getters / setters)
 - Exception handling - try, catch
+- Java Swing - JPanel and JFrame
 
 ## Nice to know
 - Dates are typed as YYYY-MM-DD
